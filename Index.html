@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Das Schloss der dunklen Vergangenheit — Interaktive Geschichte</title>
+<style>
+  :root{
+    --bg1:#0b1220; --bg2:#16202b; --accent:#c9b37a; --muted:#bfc9d3;
+    --card:#0f1720;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#eef2f7; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+  .wrap{max-width:1100px;margin:28px auto;padding:20px;}
+  header{display:flex;gap:18px;align-items:center}
+  .cover{
+    width:160px;height:220px;border-radius:8px;object-fit:cover;box-shadow:0 12px 30px rgba(0,0,0,.6);
+    border:1px solid rgba(255,255,255,0.04);
+  }
+  h1{margin:0;font-size:1.4rem;color:var(--accent)}
+  .meta{font-size:0.9rem;color:var(--muted);margin-top:6px}
+  main{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+  .panel{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:10px;padding:16px;border:1px solid rgba(255,255,255,0.04);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  }
+  .text-area{min-height:360px; padding:12px; font-size:1.02rem; line-height:1.5; overflow:auto}
+  .choices{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .choice-btn{
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    color:#fff;border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:8px;
+    cursor:pointer;text-align:left;font-weight:600;
+  }
+  .choice-btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,0.5)}
+  .sidebar{display:flex;flex-direction:column;gap:12px}
+  .audio-controls audio{width:100%}
+  .scene-img{width:100%;height:160px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.04)}
+  .small{font-size:0.9rem;color:var(--muted)}
+  .row{display:flex;gap:8px;align-items:center}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+  .mini-btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px;border-radius:8px;color:var(--muted);cursor:pointer}
+  .progress{height:10px;background:rgba(255,255,255,0.04);border-radius:999px;overflow:hidden}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffd88a);width:0%}
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.85rem}
+  @media (max-width:980px){main{grid-template-columns:1fr} .sidebar{order:2}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="media/cover.jpg" alt="Cover" class="cover" id="coverImg">
+      <div>
+        <h1>Das Schloss der dunklen Vergangenheit</h1>
+        <div class="meta">Aria, Shadow und das Geheimnis des Spiegels — Interaktive Geschichte</div>
+        <div class="small" style="margin-top:8px">Zwei Sätze aus dem Originaldokument: <strong>„Das Schloss der dunklen Vergangenheit“</strong> — <strong>„Shadow springt auf deine Schulter und schnurrt nervös.“</strong></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="text-area" id="textArea" aria-live="polite">
+          <!-- Text wird per JS geladen -->
+        </div>
+
+        <div class="choices" id="choices">
+          <!-- Buttons werden per JS erzeugt -->
+        </div>
+
+        <div style="margin-top:14px" class="row">
+          <div style="flex:1">
+            <div class="progress" title="Fortschritt">
+              <i id="progressBar"></i>
+            </div>
+          </div>
+          <div class="small" id="progressText">Kapitel 1 / 1</div>
+        </div>
+      </section>
+
+      <aside class="panel sidebar">
+        <div>
+          <img src="media/scene_castle.jpg" alt="Szene" class="scene-img" id="sceneImg">
+        </div>
+
+        <div style="margin-top:10px" class="audio-controls">
+          <div class="small">Intro</div>
+          <audio id="audioIntro" preload="none" controls>
+            <source src="media/intro.mp3" type="audio/mpeg">
+            Dein Browser unterstützt kein Audio.
+          </audio>
+        </div>
+
+        <div style="margin-top:10px" class="audio-controls">
+          <div class="small">Aktuelle Szene (Sound)</div>
+          <audio id="audioScene" preload="none" controls>
+            <source src="media/scene_sound.mp3" type="audio/mpeg">
+            Dein Browser unterstützt kein Audio.
+          </audio>
+        </div>
+
+        <div style="margin-top:10px" class="btn-row">
+          <button class="mini-btn" id="saveBtn">Spiel speichern</button>
+          <button class="mini-btn" id="loadBtn">Spiel laden</button>
+          <button class="mini-btn" id="restartBtn">Neu starten</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="small"><strong>Szenenbilder</strong></div>
+          <img src="media/scene_mirror.jpg" alt="Spiegel" style="width:100%;border-radius:8px;margin-top:8px">
+        </div>
+      </aside>
+    </main>
+
+    <footer class="small">Dateien: media/cover.jpg, media/scene_castle.jpg, media/scene_mirror.jpg, media/intro.mp3, media/scene_sound.mp3, media/hoerspiel_gesamt.mp3</footer>
+  </div>
+
+<script>
+/*
+  Interaktive Story-Engine
+  - Füge deine Medien in den Ordner media/ ein (siehe Dateinamen oben)
+  - Die Story-Datenstruktur enthält alle Texte und Entscheidungen (auf Deutsch)
+  - localStorage wird zum Speichern des aktuellen Knotens verwendet
+*/
+
+const STORY = {
+  start: "intro",
+  nodes: {
+    intro: {
+      title: "Das Dorf im Nebel",
+      img: "media/scene_castle.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Ravensholm. Ein kleines Dorf in den grünen Hügeln Schottlands. Seit Wochen liegt ein Schatten über den Menschen.",
+        "Die Ernte verdorrt, Tiere verschwinden, und die Menschen wachen nachts mit Albträumen auf.",
+        "Aria, Kai und Shadow besuchen Professor Harrison, der vielleicht weiß, was geschieht."
+      ],
+      choices: [
+        { id: "meet_prof", text: "Zum Haus des Professors gehen" },
+        { id: "follow_shadow", text: "Shadow folgen (direkt zum Schloss)" }
+      ]
+    },
+
+    meet_prof: {
+      title: "Der Professor und das Geheimnis",
+      img: "media/scene_library.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Professor Harrison öffnet ein altes Buch und spricht ernst: 'Es ist das Schloss Ravensholm. Vor hundert Jahren geschah dort ein furchtbares Verbrechen.'",
+        "Shadow springt auf deine Schulter und schnurrt nervös."
+      ],
+      choices: [
+        { id: "pathA", text: "Direkt ins Schloss gehen (Pfad A)" },
+        { id: "pathB", text: "Zuerst die Bibliothek durchsuchen (Pfad B)" },
+        { id: "pathC", text: "Shadow ins Schloss folgen (Pfad C)" }
+      ]
+    },
+
+    follow_shadow: {
+      title: "Shadows Weg",
+      img: "media/scene_hall.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "In dieser Nacht führt Shadow euch zum Schloss. Die Ruine ragt wie ein dunkler Finger in den Himmel.",
+        "Shadow bleibt vor einer unscheinbaren Wand stehen und kratzt an einer Fuge. Eine geheime Tür öffnet sich."
+      ],
+      choices: [
+        { id: "pathC", text: "Durch die Tür gehen (Pfad C)" },
+        { id: "pathA", text: "Stattdessen das Schloss durchsuchen (Pfad A)" }
+      ]
+    },
+
+    /* PFAD C - Spiegel */
+    pathC: {
+      title: "Das Zimmer des Grafen",
+      img: "media/scene_mirror.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Hinter dem Porträt des Grafen findet ihr einen alten Spiegel. Im Spiegel siehst du nicht dein Spiegelbild — sondern ein Mädchen.",
+        "Isabelle schaut dich an und flüstert: 'Hörst du mich?'"
+      ],
+      choices: [
+        { id: "c1", text: "Mit Isabelle sprechen" },
+        { id: "c2", text: "Das Porträt des Grafen untersuchen" },
+        { id: "c3", text: "Shadow in den Spiegel schicken" }
+      ]
+    },
+
+    c1: {
+      title: "Die Stimme der Gnade",
+      img: "media/scene_mirror_close.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Isabelle: 'Ich bin gefangen… seit hundert Jahren. Mein Vater hielt mich fest. Nicht nur im Turm… sondern in diesem Fluch.'",
+        "Sie bittet um Vergebung und darum, dass ihr Name geehrt wird."
+      ],
+      choices: [
+        { id: "c1a", text: "Versprechen: Wir erzählen deine Geschichte (Denkmal)" },
+        { id: "c1b", text: "Die Wahrheit über den Grafen enthüllen" },
+        { id: "c1c", text: "Einen Blumenopferplatz errichten" }
+      ]
+    },
+
+    c1a: {
+      title: "Das Denkmal der Liebe",
+      img: "media/scene_memorial.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Ihr setzt alles daran, Isabelles Geschichte zu erzählen. Ein Denkmal wird errichtet: 'Für Isabelle, die an Liebe und nicht an Verbrechen starb.'",
+        "Mit jedem Bericht wird der Fluch schwächer. Shadow liegt auf dem Denkmal und schläft."
+      ],
+      choices: [
+        { id: "end_good", text: "Ende: Das Vermächtnis der Liebe" }
+      ]
+    },
+
+    c1b: {
+      title: "Die Wahrheit enthüllen",
+      img: "media/scene_truth.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Ihr recherchiert und enthüllt die Taten des Grafen. Die Gemeinde errichtet ein Mahnmal für alle Opfer.",
+        "Isabelles Seele findet Ruhe, weil die Wahrheit endlich erzählt wurde."
+      ],
+      choices: [
+        { id: "end_good", text: "Ende: Die Wahrheit befreit" }
+      ]
+    },
+
+    c1c: {
+      title: "Das Opfer des Herzens",
+      img: "media/scene_altar.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Ihr legt Isabelles Lieblingsblume auf einen kleinen Altar und sprecht Worte des Friedens.",
+        "Der Spiegel löst sich auf — wie eine Seele, die frei wird."
+      ],
+      choices: [
+        { id: "end_good", text: "Ende: Befreiung durch Gedenken" }
+      ]
+    },
+
+    /* PFAD A - Skelett & Brief */
+    pathA: {
+      title: "Ins Herz der Dunkelheit",
+      img: "media/scene_tower.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Ihr steigt in den Turm und findet ein Zimmer, gefangen in der Zeit: ein Bett, ein Spiegel, ein Kleid — und in der Ecke ein Skelett.",
+        "Unter dem Skelett liegt ein Tagebuch und ein versiegelter Brief mit der Aufschrift: 'Für denjenigen, der die Wahrheit verträgt.'"
+      ],
+      choices: [
+        { id: "a1", text: "Den Brief öffnen" },
+        { id: "a2", text: "Die Überreste ehren und bestatten" },
+        { id: "a3", text: "Das Tagebuch untersuchen" }
+      ]
+    },
+
+    a1: {
+      title: "Der Brief der Liebe",
+      img: "media/scene_letter.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Der Brief scheint von Isabelle zu stammen: 'Die Liebe ist stärker als der Fluch. Wenn jemand mein Andenken ehrt, wird der Fluch brechen.'",
+        "Das Skelett beginnt sanft zu leuchten. Eine Gestalt erscheint und flüstert: 'Danke.'"
+      ],
+      choices: [
+        { id: "a1a", text: "Ehrenvolles Begräbnis auf dem Friedhof" },
+        { id: "a1b", text: "Geheimes Waldgrab" },
+        { id: "a1c", text: "Das Tagebuch zuerst lesen" }
+      ]
+    },
+
+    a1a: {
+      title: "Das ehrenvolle Begräbnis",
+      img: "media/scene_grave.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Mit dem Segen des Pfarrers bestattet ihr Isabelle auf dem Dorffriedhof. Die Luft wird heller, die Ernte blüht wieder.",
+        "Isabelles Seele ist frei."
+      ],
+      choices: [{ id: "end_good", text: "Ende: Die Befreierin" }]
+    },
+
+    a1b: {
+      title: "Das Waldgrab",
+      img: "media/scene_oak.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Ihr bestattet Isabelle unter einer alten Eiche im Wald. Die Dorfbewohner träumen von Licht und Frieden.",
+        "Der Baum wird zum Wahrzeichen der Liebe."
+      ],
+      choices: [{ id: "end_good", text: "Ende: Das Waldgeheimnis" }]
+    },
+
+    a1c: {
+      title: "Das Tagebuch der Wahrheit",
+      img: "media/scene_journal.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Im Tagebuch steht die Wahrheit: Isabelle wurde vergiftet. Der Graf war verantwortlich.",
+        "Die Gemeinde errichtet ein Mahnmal. Die Wahrheit befreit ihre Seele."
+      ],
+      choices: [{ id: "end_good", text: "Ende: Die Wahrheit befreit" }]
+    },
+
+    /* PFAD B - Bibliothek & Untergrund */
+    pathB: {
+      title: "Die Archive der Wahrheit",
+      img: "media/scene_library.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "In der Dorfbibliothek findet ihr Zeitungsartikel aus den 1920ern. Ein Dienstmädchen hatte Verdacht: Isabelle aß nicht, trank seltsame Flüssigkeiten.",
+        "Shadow kratzt eine versteckte Notiz frei: 'Der Ort der Kraft: Der Untergrund des Schlosses.'"
+      ],
+      choices: [
+        { id: "b1", text: "In den Untergrund des Schlosses gehen" },
+        { id: "b2", text: "Die Polizei informieren" },
+        { id: "b3", text: "Die Aufzeichnungen des Pfarrers suchen" }
+      ]
+    },
+
+    b1: {
+      title: "Der geheime Untergrund",
+      img: "media/scene_crypt.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Im Untergrund findet ihr einen Kultraum mit einem Kristallschädel auf dem Altar. Er glüht schwach blau.",
+        "Shadow faucht: 'Das ist das Zentrum der Böswilligkeit.'"
+      ],
+      choices: [
+        { id: "b1a", text: "Den Kristallschädel zerstören" },
+        { id: "b1b", text: "Den Schädel mitnehmen" },
+        { id: "b1c", text: "Die Inschrift am Altar lesen" }
+      ]
+    },
+
+    b1a: {
+      title: "Der Hammer der Befreiung",
+      img: "media/scene_shatter.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Du zerschmetterst den Kristallschädel. Mit einem Schrei implodiert die Böswilligkeit. Der Fluch ist gebrochen.",
+        "Das Dorf atmet auf. Die Ernte gedeiht wieder."
+      ],
+      choices: [{ id: "end_good", text: "Ende: Die Zerstörerin des Fluches" }]
+    },
+
+    b1b: {
+      title: "Der sichere Weg",
+      img: "media/scene_museum.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Ihr bringt den Schädel zu Experten. Vorsichtig untersuchen sie ihn — und nach Wochen ist seine Macht gebrochen.",
+        "Ravensholm wird frei durch kluge Vorsicht."
+      ],
+      choices: [{ id: "end_good", text: "Ende: Die Verantwortungsvolle" }]
+    },
+
+    b1c: {
+      title: "Die richtige Zeremonie",
+      img: "media/scene_rune.jpg",
+      audio: "media/scene_sound.mp3",
+      text: [
+        "Die Inschrift beschreibt ein Ritual, das den Schädel sicher neutralisiert. Ihr führt es mit Respekt aus.",
+        "Die Böswilligkeit erlischt, und das Dorf heilt."
+      ],
+      choices: [{ id: "end_good", text: "Ende: Ritual der Heilung" }]
+    },
+
+    /* Ende-Knoten */
+    end_good: {
+      title: "Frieden",
+      img: "media/scene_sun.jpg",
+      audio: "media/hoerspiel_gesamt.mp3",
+      text: [
+        "Der Fluch ist gebrochen. Ravensholm atmet auf. Aria, Kai und Shadow haben einer verlorenen Seele geholfen.",
+        "Manche Dinge heilen durch Mut, Freundschaft und das Erzählen der Wahrheit."
+      ],
+      choices: [
+        { id: "restart", text: "Nochmal spielen" },
+        { id: "credits", text: "Credits & Skript anzeigen" }
+      ]
+    },
+
+    credits: {
+      title: "Credits & Skript",
+      img: "media/scene_credits.jpg",
+      audio: "media/hoerspiel_gesamt.mp3",
+      text: [
+        "Autor: Pia (Hörspielkonzept)",
+        "Protagonistin: Aria; Begleiter: Kai, Professor Harrison, Shadow; Isabelle (Geist)",
+        "Dieses interaktive Skript basiert auf dem bereitgestellten Dokument und wurde für eine jugendfreundliche, interaktive Erfahrung adaptiert."
+      ],
+      choices: [
+        { id: "restart", text: "Neu starten" }
+      ]
+    },
+
+    restart: {
+      title: "Neu starten",
+      img: "media/scene_castle.jpg",
+      audio: "media/intro.mp3",
+      text: [
+        "Du beginnst von vorn. Viel Spaß beim erneuten Erkunden der Pfade!"
+      ],
+      choices: [
+        { id: "intro", text: "Zurück zum Anfang" }
+      ]
+    }
+  }
+};
+
+// --- Engine ---
+const textArea = document.getElementById('textArea');
+const choicesEl = document.getElementById('choices');
+const sceneImg = document.getElementById('sceneImg');
+const audioScene = document.getElementById('audioScene');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+
+let current = localStorage.getItem('storyNode') || STORY.start;
+
+function renderNode(nodeId){
+  const node = STORY.nodes[nodeId];
+  if(!node) return;
+  current = nodeId;
+  localStorage.setItem('storyNode', current);
+
+  // Text
+  textArea.innerHTML = '';
+  node.text.forEach(p=>{
+    const pEl = document.createElement('p');
+    pEl.textContent = p;
+    textArea.appendChild(pEl);
+  });
+
+  // Choices
+  choicesEl.innerHTML = '';
+  node.choices.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.text;
+    btn.onclick = ()=> onChoose(c.id);
+    choicesEl.appendChild(btn);
+  });
+
+  // Image
+  sceneImg.src = node.img || 'media/scene_castle.jpg';
+
+  // Audio
+  if(node.audio){
+    audioScene.src = node.audio;
+    audioScene.load();
+  } else {
+    audioScene.src = '';
+  }
+
+  // Progress (simple: index of node among total)
+  const keys = Object.keys(STORY.nodes);
+  const idx = keys.indexOf(nodeId);
+  const pct = Math.round(((idx+1)/keys.length)*100);
+  progressBar.style.width = pct + '%';
+  progressText.textContent = `${node.title} • ${idx+1}/${keys.length}`;
+}
+
+function onChoose(nextId){
+  // Special actions
+  if(nextId === 'credits'){
+    renderNode('credits'); return;
+  }
+  if(nextId === 'restart' || nextId === 'intro'){
+    localStorage.removeItem('storyNode');
+    renderNode(STORY.start); return;
+  }
+  // If nextId is a node key, go there; else assume it's a node id
+  if(STORY.nodes[nextId]) renderNode(nextId);
+  else {
+    // fallback: try to find node by id mapping (some choices point to nodes)
+    renderNode(nextId);
+  }
+}
+
+// Save / Load buttons
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  localStorage.setItem('storyNode', current);
+  alert('Spielstand gespeichert.');
+});
+document.getElementById('loadBtn').addEventListener('click', ()=>{
+  const saved = localStorage.getItem('storyNode');
+  if(saved && STORY.nodes[saved]) { renderNode(saved); alert('Spielstand geladen.'); }
+  else alert('Kein gespeicherter Spielstand gefunden.');
+});
+document.getElementById('restartBtn').addEventListener('click', ()=>{
+  if(confirm('Neu starten? Dein aktueller Spielstand wird überschrieben.')) {
+    localStorage.removeItem('storyNode');
+    renderNode(STORY.start);
+  }
+});
+
+// Initial render
+renderNode(current);
+</script>
+</body>
+</html>
